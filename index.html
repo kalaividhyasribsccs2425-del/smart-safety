@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smart Safety – Women SOS</title>
+<style>
+:root{--g1:#ff6fb1;--g2:#a3125f;--card:#fff;--text:#2a1030;--muted:#8a7090;--line:#f3c6da;--soft:#fff5f9;--accent:#c2185b;
+ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--card:#2a1830;--text:#fbeaf3;--muted:#c9a6bf;--line:#4a2a45;--soft:#35203a}}
+:root[data-theme="dark"]{--card:#2a1830;--text:#fbeaf3;--muted:#c9a6bf;--line:#4a2a45;--soft:#35203a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--text);display:flex;justify-content:center}
+button{font:inherit;cursor:pointer;border:0}
+#app{width:100%;max-width:460px;height:100%;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column;min-height:0}
+.screen.on{display:flex}
+.hero{color:#fff;text-align:center;padding:14px 16px 4px}
+.logo{width:58px;height:58px;border-radius:50%;background:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:30px}
+.hero h1{margin:6px 0 0;font-size:24px}
+.hero p{margin:2px 0;font-size:13px;opacity:.9}
+.pill{display:inline-block;background:rgba(255,255,255,.22);padding:5px 14px;border-radius:20px;font-size:13px;margin-top:8px}
+#sos{width:176px;height:176px;border-radius:50%;margin:10px auto 4px;display:block;color:#fff;font-size:40px;font-weight:800;
+ background:radial-gradient(circle,#ff3b3b,#c40000);border:3px solid #fff;
+ box-shadow:0 0 0 12px rgba(255,255,255,.25),0 0 0 24px rgba(255,255,255,.13),0 10px 30px rgba(0,0,0,.3);animation:pulse 2s infinite}
+#sos:active{transform:scale(.95)}
+@keyframes pulse{50%{box-shadow:0 0 0 16px rgba(255,255,255,.3),0 0 0 32px rgba(255,255,255,.1),0 10px 30px rgba(0,0,0,.3)}}
+.card{flex:1;min-height:0;overflow:auto;background:var(--card);border-radius:28px 28px 0 0;padding:16px;margin-top:12px}
+.head{color:#fff;padding:18px 18px 8px;font-size:22px;font-weight:700}
+h3{margin:12px 0 6px;font-size:15px;color:var(--accent)}
+.row{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.row small{color:var(--muted);display:block}
+.btn{background:var(--accent);color:#fff;padding:11px 14px;border-radius:22px;font-weight:600}
+.btn.g{background:#2e7d32}.btn.d{background:#455a64}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid .btn{font-size:13px;padding:12px 6px;background:var(--soft);color:var(--text);border:1px solid var(--line)}
+input[type=text],input[type=tel]{width:100%;padding:11px 14px;border-radius:22px;border:1px solid var(--line);background:var(--soft);color:var(--text);font:inherit;box-sizing:border-box}
+.add{display:flex;gap:8px;margin-bottom:8px}
+.add div{flex:1;display:flex;flex-direction:column;gap:6px}
+.x{background:none;color:#d50000;font-size:20px}
+.sw{appearance:none;width:46px;height:26px;border-radius:13px;background:#bbb;position:relative;cursor:pointer;flex:none;transition:.2s}
+.sw:checked{background:#2e7d32}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.sw:checked::after{left:23px}
+nav{display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;background:none;color:var(--muted);padding:8px 0 6px;font-size:11px}
+nav button span{display:block;font-size:20px}
+nav button.on{color:var(--accent);font-weight:700}
+.map{width:100%;border-radius:16px;border:1px solid var(--line);background:#e8f3e8}
+.empty{color:var(--muted);text-align:center;padding:24px 0}
+#ov{display:none;position:fixed;inset:0;background:linear-gradient(180deg,#d50000,#7f0000);color:#fff;z-index:9;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box;overflow:auto}
+#ov.on{display:flex}
+#ov .box{max-width:400px;width:100%}
+#ovIcon{font-size:64px}
+#ovL{list-style:none;padding:0;margin:10px 0;text-align:left;background:rgba(255,255,255,.15);border-radius:14px}
+#ovL li{padding:8px 14px;font-size:14px}
+#ovB{background:#fff;color:#a00;font-weight:700;padding:14px 28px;border-radius:26px;font-size:16px;margin-top:10px}
+#cnt{font-size:72px;font-weight:800}
+#login,#fc{display:none;position:fixed;inset:0;z-index:20;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;overflow:auto;text-align:center;color:#fff}
+#login{background:linear-gradient(180deg,var(--g1),var(--g2))}
+#fc{background:#14141a;z-index:30}
+#login.on,#fc.on{display:flex}
+#login .box{width:100%;max-width:380px}
+#login input,#login select{margin:6px 0;width:100%;box-sizing:border-box}
+select{font:inherit;padding:11px 14px;border-radius:22px;border:1px solid var(--line);background:var(--soft);color:var(--text)}
+.fcb{width:68px;height:68px;border-radius:50%;font-size:28px;color:#fff}
+a.btn{text-decoration:none;display:inline-block}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.stat{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center}
+.stat b{display:block;font-size:20px;color:var(--accent)}.stat small{color:var(--muted);font-size:11px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.tile{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:10px 2px 8px;text-align:center;color:var(--text);font-size:11px;font-weight:600;transition:transform .15s}
+.tile:active{transform:scale(.92)}
+.tile i{display:flex;width:44px;height:44px;margin:0 auto 6px;border-radius:14px;align-items:center;justify-content:center;font-style:normal;font-size:22px;background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 4px 10px rgba(0,0,0,.2)}
+.tip{background:var(--soft);border-left:4px solid var(--accent);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:13px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;opacity:0;pointer-events:none;transition:.3s;z-index:50;max-width:80%;text-align:center;word-break:break-all}
+#toast.on{opacity:1}
+#strobe{display:none;position:fixed;inset:0;background:#fff;z-index:40;align-items:flex-end;justify-content:center;padding:40px}
+#strobe.on{display:flex}
+#med{display:none;position:fixed;inset:0;z-index:25;background:var(--card);color:var(--text);padding:24px;box-sizing:border-box;overflow:auto}
+#med.on{display:block}#med .box{max-width:420px;margin:0 auto}
+.hero{animation:fade .6s}
+@keyframes fade{from{opacity:0;transform:translateY(-8px)}}
+</style></head>
+<body><div id="app">
+
+<section class="screen on" id="s-home">
+ <div class="hero">
+  <div class="logo">🛡️</div>
+  <h1>Smart Safety</h1><p id="hi">Your Safety, Our Priority</p>
+  <span class="pill" id="status">Protection is OFF</span>
+  <button id="sos" aria-label="SOS emergency">SOS</button>
+  <p>Press for Emergency</p>
+ </div>
+ <div class="card">
+  <div class="stats"><div class="stat"><b id="stC">0</b><small>Contacts</small></div><div class="stat"><b id="stA">0</b><small>Alerts</small></div><div class="stat"><b>🔋 87%</b><small>Band battery</small></div></div>
+  <div class="row"><div><b>Protection</b><small id="bandTxt">IoT band not connected</small></div><input type="checkbox" class="sw" id="prot" aria-label="Protection"></div>
+  <h3>Test the IoT band</h3>
+  <div class="grid">
+   <button class="btn" id="tBtn">🔘 Band button</button>
+   <button class="btn" id="tFall">🤕 Fall</button>
+   <button class="btn" id="tScream">🗣️ Scream</button>
+  </div>
+  <p style="font-size:12px;color:var(--muted)">These simulate what the ESP32 band and microphone send to the app. The band buzzes once when the alert is sent.</p>
+  <h3>Quick actions</h3>
+  <div class="tiles">
+   <button class="tile" data-a="share"><i>📤</i>Share location</button>
+   <button class="tile" data-a="checkin"><i>✅</i>I’m safe</button>
+   <button class="tile" data-a="siren"><i>🔊</i>Siren</button>
+   <button class="tile" data-a="light"><i>🔦</i>Flash light</button>
+   <button class="tile" data-a="near"><i>🏥</i>Nearby help</button>
+   <button class="tile" data-a="med"><i>🩺</i>Medical ID</button>
+   <button class="tile" data-a="fake"><i>📞</i>Fake call</button>
+   <button class="tile" data-a="tips"><i>💡</i>Safety tips</button>
+  </div>
+ </div>
+</section>
+
+<section class="screen" id="s-contacts">
+ <div class="head">Family Contacts</div>
+ <div class="card">
+  <div class="add"><div><input type="text" id="cn" placeholder="Name"><input type="tel" id="cp" placeholder="+91 phone number"></div><button class="btn" id="cadd">Add</button></div>
+  <div id="clist"></div>
+  <p style="font-size:12px;color:var(--muted)">The first contact is called automatically; everyone gets the SMS.</p>
+ </div>
+</section>
+
+<section class="screen" id="s-map">
+ <div class="head">Live Location</div>
+ <div class="card">
+  <svg class="map" viewBox="0 0 300 240" role="img" aria-label="Map">
+   <rect width="300" height="240" fill="#e8f3e8"/>
+   <path d="M0 170 Q80 140 150 175 T300 150 V240 H0Z" fill="#bfe0f5"/>
+   <rect x="190" y="20" width="80" height="60" rx="10" fill="#cfe9c4"/>
+   <g stroke="#fff" stroke-width="9" fill="none"><path d="M0 70 H300"/><path d="M110 0 V240"/><path d="M0 130 L300 60"/></g>
+   <g stroke="#f6d98a" stroke-width="3" fill="none"><path d="M0 70 H300"/><path d="M110 0 V240"/></g>
+   <g id="places" style="display:none"></g>
+   <g id="pin"><circle r="26" fill="#d50000" opacity=".15"><animate attributeName="r" values="14;30;14" dur="2s" repeatCount="indefinite"/></circle>
+   <path d="M0 0 C-14 -20 -12 -34 0 -34 C12 -34 14 -20 0 0Z" fill="#d50000"/><circle cy="-23" r="4.5" fill="#fff"/></g>
+  </svg>
+  <div class="row"><div><b>Your location</b><small id="coords">–</small></div><span id="liveTag" style="color:var(--muted);font-size:12px">Idle</span></div>
+  <div id="plist"></div><p style="font-size:13px">During an alert your position is sent every few seconds so family can follow it on the dashboard.</p>
+ </div>
+</section>
+
+<section class="screen" id="s-hist">
+ <div class="head">SOS History</div>
+ <div class="card"><div id="hlist"></div></div>
+</section>
+
+<section class="screen" id="s-set">
+ <div class="head">Settings</div>
+ <div class="card">
+  <div class="row"><div><b>Scream detection</b><small>Microphone listens for loud screams</small></div><input type="checkbox" class="sw" id="oScream" aria-label="Scream detection"></div>
+  <div class="row"><div><b>Fall detection</b><small>MPU6050 sensor on the band</small></div><input type="checkbox" class="sw" id="oFall" aria-label="Fall detection"></div>
+  <div class="row"><div><b>Siren sound</b><small>Loud alarm during an alert</small></div><input type="checkbox" class="sw" id="oSound" aria-label="Siren sound"></div>
+  <div class="row"><div><b>Cancel time</b><small>Seconds to cancel a false alarm</small></div><select id="oCnt" style="padding:8px;border-radius:12px"><option>3</option><option>5</option><option>10</option></select></div>
+  <div class="row"><div><b>Shake to SOS</b><small>Shake the phone hard 3 times</small></div><input type="checkbox" class="sw" id="oShake" aria-label="Shake to SOS"></div>
+  <div class="row"><div><b>Colour theme</b><small>Change the app look</small></div><select id="oTheme"><option value="pink">Pink</option><option value="purple">Purple</option><option value="teal">Teal</option><option value="sunset">Sunset</option></select></div>
+  <h3>My profile</h3>
+  <input type="text" id="pName" placeholder="Your name" style="margin-bottom:8px">
+  <input type="text" id="pAll" placeholder="Allergies / medical notes" style="margin-bottom:8px">
+  <select id="pBlood" style="width:100%"><option value="">Blood group (optional)</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select>
+  <div style="display:flex;gap:8px;margin-top:14px"><button class="btn d" id="clr">Clear history</button><button class="btn" id="logout">Log out</button></div>
+  <p style="font-size:12px;color:var(--muted)">This is a working UI preview. Real SMS, Bluetooth and calls run in the Android app.</p>
+ </div>
+</section>
+
+<section class="screen" id="s-tools">
+ <div class="head">Safety Tools</div>
+ <div class="card">
+  <h3>🚶 Safe-walk timer</h3>
+  <div class="add" style="align-items:center"><select id="wMin" style="flex:1"><option value="1">1 min (demo)</option><option value="5">5 min</option><option value="10">10 min</option><option value="15" selected>15 min</option><option value="30">30 min</option></select><button class="btn g" id="wGo">Start walk</button></div>
+  <div class="row" id="wBox" style="display:none"><b id="wLeft"></b><button class="btn" id="wDone">I’ve arrived</button></div>
+  <p style="font-size:12px;color:var(--muted)">If you don’t tap “I’ve arrived” in time, an SOS is sent automatically.</p>
+  <h3>📞 Fake call</h3>
+  <div class="add" style="align-items:center"><input type="text" id="fcName" value="Mom" aria-label="Caller name"><button class="btn" id="fcGo">Call in 5s</button></div>
+  <p style="font-size:12px;color:var(--muted)">Get a realistic incoming call to leave an uncomfortable situation.</p>
+  <h3>☎️ Helplines (India)</h3>
+  <div id="hl"></div>
+  <h3>💡 Safety tips</h3><div id="tips"></div>
+ </div>
+</section>
+
+<nav>
+ <button class="on" data-t="home"><span>🏠</span>Home</button>
+ <button data-t="contacts"><span>👪</span>Contacts</button>
+ <button data-t="map"><span>📍</span>Map</button>
+ <button data-t="tools"><span>🧰</span>Tools</button>
+ <button data-t="hist"><span>🕒</span>History</button>
+ <button data-t="set"><span>⚙️</span>Settings</button>
+</nav>
+</div>
+
+<div id="ov"><div class="box">
+ <div id="ovIcon">🚨</div><h2 id="ovT"></h2><div id="cnt"></div><p id="ovP"></p>
+ <ul id="ovL"></ul><button id="ovB"></button>
+</div></div>
+
+<div id="toast"></div>
+<div id="strobe"><button class="btn" id="strobeX" style="background:#d50000">Stop flash light</button></div>
+<div id="med"><div class="box"><h2>🩺 Medical ID</h2><div id="medB"></div><button class="btn" id="medX" style="margin-top:16px;width:100%">Close</button></div></div>
+<div id="login"><div class="box">
+ <div class="logo" style="width:72px;height:72px;font-size:38px;color:#000">🛡️</div>
+ <h1 style="margin:10px 0 2px">Smart Safety</h1><p style="margin:0 0 14px">Create your profile to begin</p>
+ <input type="text" id="lName" placeholder="Your name">
+ <input type="tel" id="lPhone" placeholder="Your phone number">
+ <select id="lBlood"><option value="">Blood group (optional)</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select>
+ <button class="btn" id="lgo" style="width:100%;margin-top:12px;background:#fff;color:#a3125f">Register / Login</button>
+</div></div>
+<div id="fc"><div class="box">
+ <div style="font-size:72px">👩</div><h2 id="fcN" style="margin:8px 0"></h2><p id="fcS"></p>
+ <div style="display:flex;gap:70px;justify-content:center;margin-top:70px"><button class="fcb" id="fcE" style="background:#d50000" aria-label="Decline">📵</button><button class="fcb" id="fcA" style="background:#2e7d32" aria-label="Accept">📞</button></div>
+</div></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+let contacts=load('contacts',[{n:'Mom',p:'+91 98765 43210'}]);
+let hist=load('hist',[]);
+let set=load('set',{scream:true,fall:true,sound:true,cnt:3});
+let pos={lat:10.8505,lng:76.2711},start={...pos},cd=null,live=null,ctx=null,osc=null,sirenT=null;
+
+/* navigation */
+function go(t){
+ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+t));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ if(t==='map')drawMap();
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+
+/* contacts */
+function drawContacts(){
+ const l=$('#clist');
+ l.innerHTML=contacts.length?contacts.map((c,i)=>`<div class="row"><div><b>${esc(c.n)}</b>${i==0?' <small style="display:inline">(auto-call)</small>':''}<small>${esc(c.p)}</small></div><button class="x" data-i="${i}" aria-label="Delete">✕</button></div>`).join(''):'<div class="empty">No contacts yet. Add someone you trust.</div>';
+ l.querySelectorAll('.x').forEach(b=>b.onclick=()=>{contacts.splice(+b.dataset.i,1);save('contacts',contacts);drawContacts()});
+}
+$('#cadd').onclick=()=>{
+ const n=$('#cn').value.trim(),p=$('#cp').value.trim();
+ if(!n||p.length<6)return;
+ contacts.push({n,p});save('contacts',contacts);$('#cn').value='';$('#cp').value='';drawContacts();
+};
+
+/* history */
+function drawHist(){
+ const ic={SOS:'🆘',BAND:'🔘',FALL:'🤕',SCREAM:'🗣️',WALK:'🚶'};
+ $('#hlist').innerHTML=hist.length?hist.map(h=>`<div class="row"><div><b>${ic[h.type]||'🚨'} ${esc(h.type)} alert</b><small>${new Date(h.time).toLocaleString()}</small><small>Location: ${h.lat.toFixed(4)}, ${h.lng.toFixed(4)}</small></div></div>`).join(''):'<div class="empty">No SOS records yet.</div>';
+}
+$('#clr').onclick=()=>{hist=[];save('hist',hist);drawHist()};
+
+/* settings */
+function drawSet(){$('#oScream').checked=set.scream;$('#oFall').checked=set.fall;$('#oSound').checked=set.sound;$('#oCnt').value=set.cnt}
+[['oScream','scream'],['oFall','fall'],['oSound','sound']].forEach(([id,k])=>$('#'+id).onchange=e=>{set[k]=e.target.checked;save('set',set)});
+$('#oCnt').onchange=e=>{set.cnt=+e.target.value;save('set',set)};
+
+/* protection */
+$('#prot').onchange=e=>{
+ const on=e.target.checked;
+ $('#status').textContent=on?'Protection ON – band connected':'Protection is OFF';
+ $('#bandTxt').textContent=on?'IoT band connected (simulated)':'IoT band not connected';
+};
+function needProt(){if(!$('#prot').checked){$('#prot').checked=true;$('#prot').onchange({target:$('#prot')})}}
+
+/* map */
+function drawMap(){
+ const dx=Math.max(-90,Math.min(90,(pos.lng-start.lng)*250000)),dy=Math.max(-70,Math.min(70,-(pos.lat-start.lat)*250000));
+ $('#pin').setAttribute('transform',`translate(${150+dx} ${130+dy})`);
+ $('#coords').textContent=pos.lat.toFixed(5)+', '+pos.lng.toFixed(5);
+}
+try{navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{pos={lat:p.coords.latitude,lng:p.coords.longitude};start={...pos};drawMap()},()=>{},{timeout:5000})}catch(e){}
+
+/* siren */
+function startSiren(){
+ if(!set.sound)return;
+ try{
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  osc=ctx.createOscillator();const g=ctx.createGain();g.gain.value=.15;
+  osc.type='square';osc.connect(g);g.connect(ctx.destination);osc.start();
+  let hi=false;sirenT=setInterval(()=>{hi=!hi;osc.frequency.value=hi?900:600},400);
+ }catch(e){}
+}
+function stopSiren(){
+ clearInterval(sirenT);
+ try{osc&&osc.stop();ctx&&ctx.close()}catch(e){}
+ osc=null;ctx=null;
+ try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}
+}
+
+/* alert flow */
+const LABEL={SOS:'SOS button',BAND:'IoT band button',FALL:'Fall detected',SCREAM:'Scream detected'};
+function showOv(icon,title,sub,list,btn,fn){
+ $('#ovIcon').textContent=icon;$('#ovT').textContent=title;$('#ovP').textContent=sub;
+ $('#ovL').innerHTML=list;$('#ovB').textContent=btn;$('#ovB').onclick=fn;$('#ov').classList.add('on');
+}
+function trigger(type,secs){
+ if(cd||live)return;
+ if(!secs){fire(type);return}
+ let n=secs;
+ showOv('⚠️',LABEL[type],'Sending emergency alert in…','','Cancel – I’m safe',()=>{clearInterval(cd);cd=null;$('#cnt').textContent='';$('#ov').classList.remove('on')});
+ $('#cnt').textContent=n;
+ cd=setInterval(()=>{n--;$('#cnt').textContent=n;if(n<=0){clearInterval(cd);cd=null;$('#cnt').textContent='';fire(type)}},1000);
+}
+function fire(type){
+ hist.unshift({type,time:Date.now(),lat:pos.lat,lng:pos.lng});hist=hist.slice(0,50);save('hist',hist);drawHist();
+ startSiren();
+ try{navigator.vibrate&&navigator.vibrate([400,200,400,200,400])}catch(e){}
+ const list=(contacts.length?contacts.map((c,i)=>`<li>✅ SMS sent to ${esc(c.n)} (${esc(c.p)})${i==0?' – calling…':''}</li>`).join(''):'<li>⚠️ No contacts saved</li>')
+  +`<li>👤 ${esc(profile?profile.name:'User')}${profile&&profile.blood?' · Blood '+esc(profile.blood):''}</li><li>☁️ Alert saved to cloud</li><li>📍 ${pos.lat.toFixed(4)}, ${pos.lng.toFixed(4)} – live tracking on</li>`;
+ showOv('🚨','Emergency alert sent',LABEL[type]+' – help is on the way','' +list,'I’m safe – stop alarm',()=>{
+  stopSiren();clearInterval(live);live=null;$('#liveTag').textContent='Idle';$('#ov').classList.remove('on');
+ });
+ $('#liveTag').textContent='● LIVE';$('#liveTag').style.color='#d50000';
+ live=setInterval(()=>{pos.lat+=(Math.random()-.4)*.00015;pos.lng+=(Math.random()-.4)*.00015;drawMap()},2000);
+}
+$('#sos').onclick=()=>trigger('SOS',set.cnt);
+$('#tBtn').onclick=()=>{needProt();trigger('BAND',0)};
+$('#tFall').onclick=()=>{needProt();if(set.fall)trigger('FALL',set.cnt)};
+$('#tScream').onclick=()=>{needProt();if(set.scream)trigger('SCREAM',set.cnt)};
+
+/* profile / login */
+let profile=load('profile',null);
+function applyProfile(){
+ $('#login').classList.toggle('on',!profile);
+ if(profile){$('#hi').textContent='Hi, '+profile.name+' – your safety, our priority';$('#pName').value=profile.name;$('#pBlood').value=profile.blood||''}
+}
+$('#lgo').onclick=()=>{
+ const n=$('#lName').value.trim();if(!n){$('#lName').focus();return}
+ profile={name:n,phone:$('#lPhone').value.trim(),blood:$('#lBlood').value};save('profile',profile);applyProfile();
+};
+$('#pName').onchange=e=>{if(profile&&e.target.value.trim()){profile.name=e.target.value.trim();save('profile',profile);applyProfile()}};
+$('#pBlood').onchange=e=>{if(profile){profile.blood=e.target.value;save('profile',profile)}};
+$('#logout').onclick=()=>{profile=null;try{localStorage.removeItem('profile')}catch(e){}$('#hi').textContent='Your Safety, Our Priority';applyProfile()};
+
+/* safe-walk timer */
+LABEL.WALK='Safe-walk timer ran out';
+let wEnd=0,wT=null;
+function wTick(){
+ const s=Math.max(0,Math.round((wEnd-Date.now())/1000));
+ $('#wLeft').textContent='⏱ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' left';
+ if(s<=0){wStop();trigger('WALK',set.cnt)}
+}
+function wStop(){clearInterval(wT);wT=null;$('#wBox').style.display='none'}
+$('#wGo').onclick=()=>{if(wT)return;wEnd=Date.now()+(+$('#wMin').value)*60000;$('#wBox').style.display='flex';wT=setInterval(wTick,1000);wTick()};
+$('#wDone').onclick=wStop;
+
+/* fake call */
+let fcI=null;
+$('#fcGo').onclick=()=>{
+ $('#fcGo').textContent='Ringing soon…';
+ setTimeout(()=>{
+  $('#fcGo').textContent='Call in 5s';
+  $('#fcN').textContent=$('#fcName').value.trim()||'Mom';$('#fcS').textContent='incoming call…';
+  $('#fcA').style.display='';$('#fc').classList.add('on');
+  try{navigator.vibrate&&navigator.vibrate([600,400,600,400,600])}catch(e){}
+ },5000);
+};
+$('#fcA').onclick=()=>{
+ let s=0;$('#fcA').style.display='none';$('#fcS').textContent='00:00';
+ fcI=setInterval(()=>{s++;$('#fcS').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},1000);
+};
+$('#fcE').onclick=()=>{clearInterval(fcI);try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}$('#fc').classList.remove('on')};
+
+/* helplines */
+$('#hl').innerHTML=[['112','All emergencies'],['100','Police'],['181','Women helpline'],['1091','Women in distress'],['108','Ambulance'],['1930','Cyber crime']]
+ .map(([n,t])=>`<div class="row"><span><b>${n}</b> – ${t}</span><a class="btn g" href="tel:${n}">Call</a></div>`).join('');
+
+/* toast */
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2600)}
+
+/* themes */
+const TH={pink:['#ff6fb1','#a3125f','#c2185b'],purple:['#9b6bff','#4a148c','#6a1b9a'],teal:['#35d0c0','#00695c','#00897b'],sunset:['#ffb347','#d32f2f','#e64a19']};
+function applyTheme(n){const t=TH[n]||TH.pink,r=document.documentElement.style;r.setProperty('--g1',t[0]);r.setProperty('--g2',t[1]);r.setProperty('--accent',t[2])}
+$('#oTheme').onchange=e=>{set.theme=e.target.value;save('set',set);applyTheme(set.theme)};
+
+/* stats */
+function stats(){$('#stC').textContent=contacts.length;$('#stA').textContent=hist.length}
+setInterval(stats,800);
+
+/* nearby help (demo data) */
+const PL=[['🚓','Police station',0.4,60,50],['🏥','Hospital',0.9,235,105],['💊','Pharmacy',0.6,70,195],['🚒','Fire station',1.3,245,45]];
+function showPlaces(){
+ $('#places').style.display='';
+ $('#places').innerHTML=PL.map(p=>`<circle cx="${p[3]}" cy="${p[4]}" r="13" fill="#fff" stroke="#c2185b" stroke-width="2"/><text x="${p[3]}" y="${p[4]+5}" font-size="14" text-anchor="middle">${p[0]}</text>`).join('');
+ $('#plist').innerHTML='<h3>Nearby help</h3>'+PL.map(p=>`<div class="row"><span>${p[0]} <b>${p[1]}</b></span><span style="color:var(--muted)">${p[2]} km</span></div>`).join('')+'<p style="font-size:11px;color:var(--muted)">Demo places. The Android app can use real map data.</p>';
+}
+
+/* flash light strobe */
+let stT=null;
+$('#strobeX').onclick=()=>{clearInterval(stT);$('#strobe').classList.remove('on')};
+$('#medX').onclick=()=>$('#med').classList.remove('on');
+$('#pAll').onchange=e=>{if(profile){profile.allergy=e.target.value;save('profile',profile)}};
+
+/* quick actions */
+const ACT={
+ share(){
+  const txt='My live location: https://maps.google.com/?q='+pos.lat.toFixed(5)+','+pos.lng.toFixed(5);
+  if(navigator.share){navigator.share({title:'My location',text:txt}).catch(()=>{})}
+  else{try{navigator.clipboard.writeText(txt).then(()=>toast('Location link copied')).catch(()=>toast(txt))}catch(e){toast(txt)}}
+ },
+ checkin(){toast(contacts.length?'✅ “I’m safe” sent to '+contacts.length+' contact(s)':'Add a contact first')},
+ siren(){if(osc){stopSiren();toast('Siren off')}else{const s=set.sound;set.sound=true;startSiren();set.sound=s;toast('Siren on – tap again to stop')}},
+ light(){let w=true;const e=$('#strobe');e.style.background='#fff';e.classList.add('on');clearInterval(stT);stT=setInterval(()=>{w=!w;e.style.background=w?'#fff':'#000'},180)},
+ near(){go('map');showPlaces()},
+ med(){
+  const p=profile||{};
+  $('#medB').innerHTML=`<div class="row"><b>Name</b><span>${esc(p.name||'–')}</span></div><div class="row"><b>Blood group</b><span>${esc(p.blood||'–')}</span></div><div class="row"><b>Allergies / notes</b><span>${esc(p.allergy||'–')}</span></div><div class="row"><b>Emergency contact</b><span>${contacts[0]?esc(contacts[0].n+' '+contacts[0].p):'–'}</span></div>`;
+  $('#med').classList.add('on');
+ },
+ fake(){go('tools');$('#fcGo').scrollIntoView({block:'center'})},
+ tips(){go('tools');$('#tips').scrollIntoView({block:'start'})}
+};
+document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>ACT[b.dataset.a]());
+
+/* safety tips */
+$('#tips').innerHTML=['Share your live location with a trusted person before every cab or auto ride.','Note the vehicle number plate and send it to a contact before you get in.','Keep your phone charged and your band paired when you travel alone.','Prefer well-lit, busy routes and avoid shortcuts at night.','Trust your instincts. If a place or person feels wrong, leave and call someone.','Keep emergency numbers on speed dial: 112 and 181.'].map(t=>`<div class="tip">${t}</div>`).join('');
+
+/* shake to SOS */
+let shk=0,shT=0;
+window.addEventListener('devicemotion',e=>{
+ const a=e.accelerationIncludingGravity;if(!a||!set.shake)return;
+ if(Math.hypot(a.x||0,a.y||0,a.z||0)>28){const n=Date.now();if(n-shT>350){shk=(n-shT<1500)?shk+1:1;shT=n;if(shk>=3){shk=0;trigger('SOS',set.cnt)}}}
+});
+$('#oShake').onchange=async e=>{
+ set.shake=e.target.checked;save('set',set);
+ if(e.target.checked&&window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission){try{await DeviceMotionEvent.requestPermission()}catch(x){}}
+};
+
+drawContacts();drawHist();drawSet();drawMap();applyProfile();
+$('#oShake').checked=!!set.shake;$('#oTheme').value=set.theme||'pink';applyTheme(set.theme);
+if(profile)$('#pAll').value=profile.allergy||'';stats();
+</script></body></html>
